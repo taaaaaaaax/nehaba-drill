@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>デイトレ暗算ドリル</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", "Meiryo", "Hiragino Sans", sans-serif;
+    background: #0f1923;
+    color: #e0e0e0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ヘッダー */
+  .header {
+    background: #1a2a3a;
+    padding: 12px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #2a3a4a;
+  }
+  .header h1 { font-size: 1.1rem; color: #4fc3f7; letter-spacing: 0.05em; }
+  .header-stats {
+    display: flex;
+    gap: 20px;
+    font-size: 0.85rem;
+  }
+  .stat-item { display: flex; align-items: center; gap: 6px; }
+  .stat-label { color: #78909c; }
+  .stat-value { font-weight: bold; color: #fff; font-variant-numeric: tabular-nums; }
+  .stat-value.good { color: #66bb6a; }
+  .stat-value.bad { color: #ef5350; }
+
+  /* メインエリア */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  /* スタート画面 */
+  .start-screen {
+    text-align: center;
+    max-width: 560px;
+  }
+  .start-screen h2 {
+    font-size: 1.8rem;
+    color: #4fc3f7;
+    margin-bottom: 24px;
+  }
+  .start-screen p {
+    color: #90a4ae;
+    margin-bottom: 32px;
+    line-height: 1.6;
+  }
+
+  .settings {
+    background: #1a2a3a;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 24px;
+    text-align: left;
+  }
+  .setting-group {
+    margin-bottom: 16px;
+  }
+  .setting-group:last-child { margin-bottom: 0; }
+  .setting-label {
+    font-size: 0.85rem;
+    color: #78909c;
+    margin-bottom: 8px;
+    display: block;
+  }
+  .radio-group {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .radio-btn {
+    padding: 8px 16px;
+    background: #253545;
+    border: 2px solid #2a3a4a;
+    border-radius: 8px;
+    color: #b0bec5;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .radio-btn:hover { border-color: #4fc3f7; color: #fff; }
+  .radio-btn.active {
+    background: #1a3a5a;
+    border-color: #4fc3f7;
+    color: #4fc3f7;
+    font-weight: bold;
+  }
+
+  .btn-start {
+    padding: 14px 48px;
+    font-size: 1.2rem;
+    background: linear-gradient(135deg, #1565c0, #0d47a1);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: bold;
+    letter-spacing: 0.05em;
+    transition: transform 0.1s, box-shadow 0.15s;
+  }
+  .btn-start:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 20px rgba(21, 101, 192, 0.4);
+  }
+  .btn-start:active { transform: translateY(0); }
+
+  /* ドリル画面 */
+  .drill-screen { display: none; text-align: center; width: 100%; max-width: 600px; }
+
+  .question-num {
+    font-size: 0.85rem;
+    color: #546e7a;
+    margin-bottom: 8px;
+  }
+
+  .price-display {
+    margin-bottom: 32px;
+  }
+  .price-label {
+    font-size: 1rem;
+    color: #78909c;
+    margin-bottom: 8px;
+  }
+  .price-label .direction-buy { color: #ef5350; font-weight: bold; }
+  .price-label .direction-sell { color: #42a5f5; font-weight: bold; }
+  .price-value {
+    font-size: 3.5rem;
+    font-weight: bold;
+    color: #fff;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .price-yen {
+    font-size: 1.5rem;
+    color: #546e7a;
+    margin-left: 4px;
+  }
+
+  .input-area {
+    margin-bottom: 20px;
+  }
+  .input-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .input-label {
+    font-size: 0.9rem;
+    color: #78909c;
+    width: 100px;
+    text-align: right;
+  }
+  .answer-input {
+    width: 200px;
+    padding: 12px 16px;
+    font-size: 1.5rem;
+    background: #1a2a3a;
+    border: 2px solid #2a3a4a;
+    border-radius: 8px;
+    color: #fff;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .answer-input:focus { border-color: #4fc3f7; }
+  .answer-input.correct { border-color: #66bb6a; background: #1a2a1a; }
+  .answer-input.wrong { border-color: #ef5350; background: #2a1a1a; }
+
+  .hint-text {
+    font-size: 0.8rem;
+    color: #546e7a;
+    margin-top: 8px;
+  }
+
+  /* フィードバック */
+  .feedback {
+    min-height: 60px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+  }
+  .feedback-result {
+    font-size: 1.3rem;
+    font-weight: bold;
+    margin-bottom: 4px;
+  }
+  .feedback-result.correct { color: #66bb6a; }
+  .feedback-result.wrong { color: #ef5350; }
+  .feedback-detail {
+    font-size: 0.9rem;
+    color: #90a4ae;
+  }
+  .feedback-time {
+    font-size: 0.85rem;
+    color: #4fc3f7;
+    margin-top: 2px;
+  }
+
+  /* タイマー */
+  .timer {
+    font-size: 1.2rem;
+    color: #4fc3f7;
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 8px;
+    min-height: 1.5em;
+  }
+
+  /* テーブル参照 */
+  .ref-toggle {
+    margin-top: 24px;
+  }
+  .ref-toggle button {
+    padding: 6px 16px;
+    font-size: 0.8rem;
+    background: transparent;
+    border: 1px solid #2a3a4a;
+    border-radius: 6px;
+    color: #546e7a;
+    cursor: pointer;
+  }
+  .ref-toggle button:hover { border-color: #4fc3f7; color: #78909c; }
+  .ref-table-wrap {
+    display: none;
+    margin-top: 12px;
+    max-height: 300px;
+    overflow-y: auto;
+  }
+  .ref-table {
+    border-collapse: collapse;
+    font-size: 0.75rem;
+    margin: 0 auto;
+  }
+  .ref-table th {
+    background: #1a2a3a;
+    color: #78909c;
+    padding: 4px 12px;
+    position: sticky;
+    top: 0;
+  }
+  .ref-table td {
+    padding: 3px 12px;
+    border-bottom: 1px solid #1a2a3a;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .ref-table tr.highlight { background: #1a3a2a; }
+
+  /* 結果画面 */
+  .result-screen {
+    display: none;
+    text-align: center;
+    max-width: 560px;
+  }
+  .result-screen h2 {
+    font-size: 1.5rem;
+    color: #4fc3f7;
+    margin-bottom: 24px;
+  }
+  .result-card {
+    background: #1a2a3a;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+  .result-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid #253545;
+  }
+  .result-row:last-child { border-bottom: none; }
+  .result-row .label { color: #78909c; }
+  .result-row .value { font-weight: bold; font-variant-numeric: tabular-nums; }
+
+  .history-section {
+    background: #1a2a3a;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 24px;
+    max-height: 250px;
+    overflow-y: auto;
+    text-align: left;
+  }
+  .history-section h3 {
+    font-size: 0.9rem;
+    color: #78909c;
+    margin-bottom: 12px;
+  }
+  .history-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 0;
+    font-size: 0.8rem;
+    border-bottom: 1px solid #0f1923;
+  }
+  .history-item .q { color: #b0bec5; }
+  .history-item .a { font-variant-numeric: tabular-nums; }
+  .history-item .a.ok { color: #66bb6a; }
+  .history-item .a.ng { color: #ef5350; }
+
+  kbd {
+    background: #253545;
+    border: 1px solid #2a3a4a;
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-size: 0.75rem;
+    color: #90a4ae;
+    font-family: inherit;
+  }
+</style>
+</head>
+<body>
+
+<!-- ヘッダー -->
+<div class="header">
+  <h1 id="headerTitle">デイトレ暗算ドリル</h1>
+  <div class="header-stats" id="headerStats" style="display:none;">
+    <div class="stat-item">
+      <span class="stat-label">正答率</span>
+      <span class="stat-value" id="statAccuracy">-</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">平均</span>
+      <span class="stat-value" id="statAvgTime">-</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">連続</span>
+      <span class="stat-value" id="statStreak">0</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">最高連続</span>
+      <span class="stat-value" id="statBestStreak">0</span>
+    </div>
+  </div>
+</div>
+
+<!-- スタート画面 -->
+<div class="main">
+  <div class="start-screen" id="startScreen">
+    <h2>デイトレ暗算ドリル</h2>
+    <p>値幅制限・気配更新値幅を瞬時に計算する力を鍛える</p>
+
+    <div class="settings">
+      <div class="setting-group">
+        <span class="setting-label">ドリル種類</span>
+        <div class="radio-group" id="drillTypeSelect">
+          <div class="radio-btn active" data-value="nehaba-limit">値幅制限</div>
+          <div class="radio-btn" data-value="kehai-update">気配更新</div>
+        </div>
+      </div>
+      <div class="setting-group" id="modeGroup">
+        <span class="setting-label">出題モード</span>
+        <div class="radio-group" id="modeSelect"></div>
+      </div>
+      <div class="setting-group">
+        <span class="setting-label">価格帯</span>
+        <div class="radio-group" id="rangeSelect">
+          <div class="radio-btn active" data-value="daytrade">デイトレ常用帯 (100〜10,000)</div>
+          <div class="radio-btn" data-value="all">全範囲</div>
+        </div>
+      </div>
+      <div class="setting-group">
+        <span class="setting-label">問題数</span>
+        <div class="radio-group" id="countSelect">
+          <div class="radio-btn" data-value="10">10問</div>
+          <div class="radio-btn active" data-value="20">20問</div>
+          <div class="radio-btn" data-value="50">50問</div>
+          <div class="radio-btn" data-value="0">無限</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-start" id="btnStart">スタート <kbd>Enter</kbd></button>
+  </div>
+
+  <!-- ドリル画面 -->
+  <div class="drill-screen" id="drillScreen">
+    <div class="question-num" id="questionNum"></div>
+    <div class="timer" id="timer"></div>
+    <div class="price-display">
+      <div class="price-label" id="priceLabel">前日終値</div>
+      <div class="price-value"><span id="priceValue">0</span><span class="price-yen">円</span></div>
+    </div>
+
+    <div class="input-area" id="inputArea">
+      <!-- 値幅 / 更新値幅 -->
+      <div class="input-row" id="rowNehaba">
+        <span class="input-label" id="labelNehaba">値幅</span>
+        <input type="text" class="answer-input" id="inputNehaba" inputmode="numeric" autocomplete="off">
+      </div>
+      <!-- S高 / 次の気配 -->
+      <div class="input-row" id="rowHigh" style="display:none;">
+        <span class="input-label" id="labelHigh">S高</span>
+        <input type="text" class="answer-input" id="inputHigh" inputmode="numeric" autocomplete="off">
+      </div>
+      <!-- S安 -->
+      <div class="input-row" id="rowLow" style="display:none;">
+        <span class="input-label">S安</span>
+        <input type="text" class="answer-input" id="inputLow" inputmode="numeric" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="hint-text"><kbd>Enter</kbd> で回答 / <kbd>Esc</kbd> で終了</div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <div class="ref-toggle">
+      <button id="btnRefToggle">テーブルを表示</button>
+      <div class="ref-table-wrap" id="refTableWrap">
+        <table class="ref-table" id="refTable">
+          <thead><tr><th>基準値段</th><th id="refColHeader">制限値幅</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 結果画面 -->
+  <div class="result-screen" id="resultScreen">
+    <h2>結果</h2>
+    <div class="result-card" id="resultCard"></div>
+    <div class="history-section" id="historySection">
+      <h3>回答履歴</h3>
+      <div id="historyList"></div>
+    </div>
+    <button class="btn-start" id="btnRestart">もう一度 <kbd>Enter</kbd></button>
+  </div>
+</div>
+
+<script>
+// ========== 制限値幅テーブル (JPX公式) ==========
+const PRICE_LIMIT_TABLE = [
+  [100,       30],
+  [200,       50],
+  [500,       80],
+  [700,      100],
+  [1000,     150],
+  [1500,     300],
+  [2000,     400],
+  [3000,     500],
+  [5000,     700],
+  [7000,    1000],
+  [10000,   1500],
+  [15000,   3000],
+  [20000,   4000],
+  [30000,   5000],
+  [50000,   7000],
+  [70000,  10000],
+  [100000, 15000],
+  [150000, 30000],
+  [200000, 40000],
+  [300000, 50000],
+  [500000, 70000],
+  [700000, 100000],
+  [1000000, 150000],
+  [1500000, 300000],
+  [2000000, 400000],
+  [3000000, 500000],
+  [5000000, 700000],
+  [7000000, 1000000],
+  [10000000, 1500000],
+  [15000000, 3000000],
+  [20000000, 4000000],
+  [30000000, 5000000],
+  [50000000, 7000000],
+];
+const PRICE_LIMIT_MAX = 10000000;
+
+// ========== 気配更新値幅テーブル (JPX公式) ==========
+const QUOTE_UPDATE_TABLE = [
+  [200,       5],
+  [500,       8],
+  [700,      10],
+  [1000,     15],
+  [1500,     30],
+  [2000,     40],
+  [3000,     50],
+  [5000,     70],
+  [7000,    100],
+  [10000,   150],
+  [15000,   300],
+  [20000,   400],
+  [30000,   500],
+  [50000,   700],
+  [70000,  1000],
+  [100000, 1500],
+  [150000, 3000],
+  [200000, 4000],
+  [300000, 5000],
+  [500000, 7000],
+  [700000, 10000],
+  [1000000, 15000],
+  [1500000, 30000],
+  [2000000, 40000],
+  [3000000, 50000],
+  [5000000, 70000],
+  [7000000, 100000],
+  [10000000, 150000],
+  [15000000, 300000],
+  [20000000, 400000],
+  [30000000, 500000],
+  [50000000, 700000],
+];
+const QUOTE_UPDATE_MAX = 1000000;
+
+function lookupTable(table, maxVal, price) {
+  for (const [upper, width] of table) {
+    if (price < upper) return width;
+  }
+  return maxVal;
+}
+function getNehaba(price) { return lookupTable(PRICE_LIMIT_TABLE, PRICE_LIMIT_MAX, price); }
+function getKehaiWidth(price) { return lookupTable(QUOTE_UPDATE_TABLE, QUOTE_UPDATE_MAX, price); }
+
+// 現在のドリルに合ったテーブルを返す
+function currentTable() {
+  return drillType === 'kehai-update' ? QUOTE_UPDATE_TABLE : PRICE_LIMIT_TABLE;
+}
+function currentTableMax() {
+  return drillType === 'kehai-update' ? QUOTE_UPDATE_MAX : PRICE_LIMIT_MAX;
+}
+
+// ========== 出題用の価格生成 ==========
+function generatePrice(range) {
+  const table = currentTable();
+  const bands = range === 'daytrade'
+    ? table.filter(([upper]) => upper <= 10000)
+    : table;
+
+  const bandIdx = Math.floor(Math.random() * bands.length);
+  const upperLimit = bands[bandIdx][0];
+  const lowerLimit = bandIdx === 0
+    ? (range === 'daytrade' ? (drillType === 'kehai-update' ? 200 : 100) : 1)
+    : bands[bandIdx - 1][0];
+
+  // 境界付近を多めに出す (30%)
+  if (Math.random() < 0.3) {
+    const offset = Math.floor(Math.random() * 3) + 1;
+    return Math.max(lowerLimit, upperLimit - offset);
+  }
+  if (Math.random() < 0.15) {
+    return lowerLimit;
+  }
+  return lowerLimit + Math.floor(Math.random() * (upperLimit - lowerLimit));
+}
+
+function fmt(n) { return n.toLocaleString(); }
+
+// ========== モード定義 ==========
+const MODES = {
+  'nehaba-limit': [
+    { value: 'nehaba',    label: '値幅のみ' },
+    { value: 'stop-high', label: 'S高のみ' },
+    { value: 'both',      label: 'S高 + S安' },
+  ],
+  'kehai-update': [
+    { value: 'kehai-width', label: '更新値幅のみ' },
+    { value: 'next-kehai',  label: '次の気配' },
+  ],
+};
+
+// ========== アプリ状態 ==========
+let drillType = 'nehaba-limit';
+let mode = 'nehaba';
+let priceRange = 'daytrade';
+let totalQuestions = 20;
+let currentQuestion = 0;
+let currentPrice = 0;
+let currentDirection = 'buy'; // 気配更新: buy=買い特別気配, sell=売り特別気配
+let startTime = 0;
+let timerInterval = null;
+let streak = 0;
+let bestStreak = 0;
+let results = [];
+let isWaiting = false;
+
+// ========== DOM要素 ==========
+const $ = id => document.getElementById(id);
+const $startScreen = $('startScreen');
+const $drillScreen = $('drillScreen');
+const $resultScreen = $('resultScreen');
+const $headerStats = $('headerStats');
+const $priceValue = $('priceValue');
+const $priceLabel = $('priceLabel');
+const $questionNum = $('questionNum');
+const $timer = $('timer');
+const $feedback = $('feedback');
+const $inputNehaba = $('inputNehaba');
+const $inputHigh = $('inputHigh');
+const $inputLow = $('inputLow');
+const $rowNehaba = $('rowNehaba');
+const $rowHigh = $('rowHigh');
+const $rowLow = $('rowLow');
+const $labelNehaba = $('labelNehaba');
+const $labelHigh = $('labelHigh');
+const $btnStart = $('btnStart');
+const $btnRestart = $('btnRestart');
+const $btnRefToggle = $('btnRefToggle');
+const $refTableWrap = $('refTableWrap');
+
+// ========== ラジオボタン制御 ==========
+function setupRadioGroup(containerId, onChange) {
+  const container = $(containerId);
+  container.querySelectorAll('.radio-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      container.querySelectorAll('.radio-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (onChange) onChange(btn.dataset.value);
+    });
+  });
+  const active = container.querySelector('.radio-btn.active');
+  if (active && onChange) onChange(active.dataset.value);
+}
+
+// モード選択肢を動的に構築
+function buildModeOptions() {
+  const container = $('modeSelect');
+  container.innerHTML = '';
+  const modes = MODES[drillType];
+  modes.forEach((m, i) => {
+    const div = document.createElement('div');
+    div.className = 'radio-btn' + (i === 0 ? ' active' : '');
+    div.dataset.value = m.value;
+    div.textContent = m.label;
+    container.appendChild(div);
+  });
+  // セットアップ
+  setupRadioGroup('modeSelect', v => { mode = v; });
+}
+
+setupRadioGroup('drillTypeSelect', v => {
+  drillType = v;
+  buildModeOptions();
+  // テーブル再構築
+  buildRefTable();
+  $refTableWrap.style.display = 'none';
+});
+buildModeOptions();
+setupRadioGroup('rangeSelect', v => { priceRange = v; });
+setupRadioGroup('countSelect', v => { totalQuestions = parseInt(v); });
+
+// ========== 参照テーブル ==========
+function buildRefTable() {
+  const table = currentTable();
+  const maxVal = currentTableMax();
+  const isKehai = drillType === 'kehai-update';
+  $('refColHeader').textContent = isKehai ? '更新値幅' : '制限値幅';
+
+  const tbody = document.querySelector('#refTable tbody');
+  tbody.innerHTML = '';
+  for (let i = 0; i < table.length; i++) {
+    const label = i === 0
+      ? `〜 ${fmt(table[0][0])}円未満`
+      : `${fmt(table[i-1][0])}円 〜 ${fmt(table[i][0])}円未満`;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td style="text-align:left;">${label}</td><td>${fmt(table[i][1])}円</td>`;
+    tbody.appendChild(tr);
+  }
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td style="text-align:left;">${fmt(table[table.length-1][0])}円以上</td><td>${fmt(maxVal)}円</td>`;
+  tbody.appendChild(tr);
+}
+buildRefTable();
+
+$btnRefToggle.addEventListener('click', () => {
+  const shown = $refTableWrap.style.display === 'block';
+  $refTableWrap.style.display = shown ? 'none' : 'block';
+  $btnRefToggle.textContent = shown ? 'テーブルを表示' : 'テーブルを隠す';
+  if (!shown && currentPrice > 0) highlightRefRow(currentPrice);
+});
+
+function highlightRefRow(price) {
+  const table = currentTable();
+  const rows = document.querySelectorAll('#refTable tbody tr');
+  rows.forEach(r => r.classList.remove('highlight'));
+  for (let i = 0; i < table.length; i++) {
+    if (price < table[i][0]) {
+      if (rows[i]) rows[i].classList.add('highlight');
+      return;
+    }
+  }
+  if (rows[rows.length - 1]) rows[rows.length - 1].classList.add('highlight');
+}
+
+// ========== 画面切り替え ==========
+function showScreen(name) {
+  $startScreen.style.display = name === 'start' ? 'block' : 'none';
+  $drillScreen.style.display = name === 'drill' ? 'block' : 'none';
+  $resultScreen.style.display = name === 'result' ? 'block' : 'none';
+  $headerStats.style.display = name === 'drill' ? 'flex' : 'none';
+}
+
+// ========== ドリル開始 ==========
+function startDrill() {
+  currentQuestion = 0;
+  streak = 0;
+  bestStreak = 0;
+  results = [];
+  isWaiting = false;
+  updateStats();
+  buildRefTable();
+
+  const isKehai = drillType === 'kehai-update';
+
+  // ヘッダータイトル
+  $('headerTitle').textContent = isKehai ? '気配更新ドリル' : '値幅制限ドリル';
+
+  // 入力欄の表示・ラベル切替
+  if (isKehai) {
+    if (mode === 'kehai-width') {
+      $rowNehaba.style.display = 'flex';
+      $rowHigh.style.display = 'none';
+      $rowLow.style.display = 'none';
+      $labelNehaba.textContent = '更新値幅';
+    } else {
+      // next-kehai
+      $rowNehaba.style.display = 'none';
+      $rowHigh.style.display = 'flex';
+      $rowLow.style.display = 'none';
+      $labelHigh.textContent = '次の気配';
+    }
+  } else {
+    $labelNehaba.textContent = '値幅';
+    $labelHigh.textContent = 'S高';
+    $rowNehaba.style.display = mode === 'nehaba' ? 'flex' : 'none';
+    $rowHigh.style.display = (mode === 'stop-high' || mode === 'both') ? 'flex' : 'none';
+    $rowLow.style.display = mode === 'both' ? 'flex' : 'none';
+  }
+
+  showScreen('drill');
+  nextQuestion();
+}
+
+// ========== 次の問題 ==========
+function nextQuestion() {
+  currentQuestion++;
+  if (totalQuestions > 0 && currentQuestion > totalQuestions) {
+    showResult();
+    return;
+  }
+
+  currentPrice = generatePrice(priceRange);
+
+  // 気配更新 次の気配モード: 買い/売りをランダム
+  if (drillType === 'kehai-update' && mode === 'next-kehai') {
+    currentDirection = Math.random() < 0.5 ? 'buy' : 'sell';
+    const dirLabel = currentDirection === 'buy'
+      ? '<span class="direction-buy">買い</span>特別気配'
+      : '<span class="direction-sell">売り</span>特別気配';
+    $priceLabel.innerHTML = dirLabel;
+  } else if (drillType === 'kehai-update') {
+    $priceLabel.textContent = '特別気配';
+  } else {
+    $priceLabel.textContent = '前日終値';
+  }
+
+  $priceValue.textContent = fmt(currentPrice);
+  $questionNum.textContent = totalQuestions > 0
+    ? `${currentQuestion} / ${totalQuestions}`
+    : `第 ${currentQuestion} 問`;
+
+  // 入力クリア
+  $inputNehaba.value = '';
+  $inputHigh.value = '';
+  $inputLow.value = '';
+  $inputNehaba.classList.remove('correct', 'wrong');
+  $inputHigh.classList.remove('correct', 'wrong');
+  $inputLow.classList.remove('correct', 'wrong');
+  $feedback.innerHTML = '';
+
+  // フォーカス
+  let firstInput;
+  if (drillType === 'kehai-update') {
+    firstInput = mode === 'kehai-width' ? $inputNehaba : $inputHigh;
+  } else {
+    firstInput = mode === 'nehaba' ? $inputNehaba : $inputHigh;
+  }
+  firstInput.focus();
+
+  // タイマー開始
+  startTime = performance.now();
+  if (timerInterval) clearInterval(timerInterval);
+  timerInterval = setInterval(updateTimer, 50);
+  updateTimer();
+
+  highlightRefRow(currentPrice);
+}
+
+function updateTimer() {
+  const elapsed = (performance.now() - startTime) / 1000;
+  $timer.textContent = elapsed.toFixed(1) + '秒';
+}
+
+// ========== 回答チェック ==========
+function checkAnswer() {
+  if (isWaiting) return;
+  isWaiting = true;
+  const elapsed = (performance.now() - startTime) / 1000;
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+
+  let isCorrect = true;
+  let userAnswerStr = '';
+  let correctAnswerStr = '';
+  let widthUsed = 0; // 履歴表示用
+
+  if (drillType === 'kehai-update') {
+    const width = getKehaiWidth(currentPrice);
+    widthUsed = width;
+
+    if (mode === 'kehai-width') {
+      const ans = parseInt($inputNehaba.value.replace(/,/g, ''));
+      isCorrect = ans === width;
+      $inputNehaba.classList.add(isCorrect ? 'correct' : 'wrong');
+      userAnswerStr = isNaN(ans) ? '未入力' : fmt(ans);
+      correctAnswerStr = fmt(width);
+    } else {
+      // next-kehai
+      const nextPrice = currentDirection === 'buy'
+        ? currentPrice + width
+        : currentPrice - width;
+      const ans = parseInt($inputHigh.value.replace(/,/g, ''));
+      isCorrect = ans === nextPrice;
+      $inputHigh.classList.add(isCorrect ? 'correct' : 'wrong');
+      userAnswerStr = isNaN(ans) ? '未入力' : fmt(ans);
+      correctAnswerStr = fmt(nextPrice);
+    }
+  } else {
+    // 値幅制限
+    const nehaba = getNehaba(currentPrice);
+    widthUsed = nehaba;
+    const stopHigh = currentPrice + nehaba;
+    const stopLow = currentPrice - nehaba;
+
+    if (mode === 'nehaba') {
+      const ans = parseInt($inputNehaba.value.replace(/,/g, ''));
+      isCorrect = ans === nehaba;
+      $inputNehaba.classList.add(isCorrect ? 'correct' : 'wrong');
+      userAnswerStr = isNaN(ans) ? '未入力' : fmt(ans);
+      correctAnswerStr = fmt(nehaba);
+    } else if (mode === 'stop-high') {
+      const ansH = parseInt($inputHigh.value.replace(/,/g, ''));
+      isCorrect = ansH === stopHigh;
+      $inputHigh.classList.add(isCorrect ? 'correct' : 'wrong');
+      userAnswerStr = isNaN(ansH) ? '未入力' : fmt(ansH);
+      correctAnswerStr = fmt(stopHigh);
+    } else {
+      const ansH = parseInt($inputHigh.value.replace(/,/g, ''));
+      const ansL = parseInt($inputLow.value.replace(/,/g, ''));
+      const hOk = ansH === stopHigh;
+      const lOk = ansL === stopLow;
+      isCorrect = hOk && lOk;
+      $inputHigh.classList.add(hOk ? 'correct' : 'wrong');
+      $inputLow.classList.add(lOk ? 'correct' : 'wrong');
+      userAnswerStr = `S高:${isNaN(ansH) ? '?' : fmt(ansH)} S安:${isNaN(ansL) ? '?' : fmt(ansL)}`;
+      correctAnswerStr = `S高:${fmt(stopHigh)} S安:${fmt(stopLow)}`;
+    }
+  }
+
+  // 連続記録
+  if (isCorrect) {
+    streak++;
+    if (streak > bestStreak) bestStreak = streak;
+  } else {
+    streak = 0;
+  }
+
+  results.push({
+    price: currentPrice,
+    direction: drillType === 'kehai-update' ? currentDirection : null,
+    correct: isCorrect,
+    userAnswer: userAnswerStr,
+    correctAnswer: correctAnswerStr,
+    width: widthUsed,
+    time: elapsed,
+  });
+
+  updateStats();
+
+  // フィードバック表示
+  if (isCorrect) {
+    $feedback.innerHTML = `
+      <div class="feedback-result correct">正解!</div>
+      <div class="feedback-time">${elapsed.toFixed(2)}秒</div>
+    `;
+  } else {
+    $feedback.innerHTML = `
+      <div class="feedback-result wrong">不正解</div>
+      <div class="feedback-detail">正解: ${correctAnswerStr} (値幅: ${fmt(widthUsed)})</div>
+      <div class="feedback-time">${elapsed.toFixed(2)}秒</div>
+    `;
+  }
+
+  setTimeout(() => {
+    isWaiting = false;
+    nextQuestion();
+  }, isCorrect ? 800 : 2000);
+}
+
+// ========== 統計更新 ==========
+function updateStats() {
+  if (results.length === 0) {
+    $('statAccuracy').textContent = '-';
+    $('statAvgTime').textContent = '-';
+  } else {
+    const correctCount = results.filter(r => r.correct).length;
+    const accuracy = Math.round((correctCount / results.length) * 100);
+    const el = $('statAccuracy');
+    el.textContent = accuracy + '%';
+    el.className = 'stat-value ' + (accuracy >= 80 ? 'good' : accuracy < 50 ? 'bad' : '');
+
+    const avgTime = results.reduce((s, r) => s + r.time, 0) / results.length;
+    const elTime = $('statAvgTime');
+    elTime.textContent = avgTime.toFixed(1) + '秒';
+    elTime.className = 'stat-value ' + (avgTime <= 3 ? 'good' : avgTime > 6 ? 'bad' : '');
+  }
+  $('statStreak').textContent = streak;
+  const elBest = $('statBestStreak');
+  elBest.textContent = bestStreak;
+  elBest.className = 'stat-value ' + (bestStreak >= 10 ? 'good' : '');
+}
+
+// ========== 結果表示 ==========
+function showResult() {
+  showScreen('result');
+
+  const correctCount = results.filter(r => r.correct).length;
+  const accuracy = Math.round((correctCount / results.length) * 100);
+  const avgTime = results.reduce((s, r) => s + r.time, 0) / results.length;
+  const correctTimes = results.filter(r => r.correct).map(r => r.time);
+  const bestTime = correctTimes.length > 0 ? Math.min(...correctTimes) : null;
+
+  let grade = '';
+  if (accuracy === 100 && avgTime <= 2) grade = 'S (神速)';
+  else if (accuracy >= 90 && avgTime <= 3) grade = 'A (上級)';
+  else if (accuracy >= 80 && avgTime <= 5) grade = 'B (中級)';
+  else if (accuracy >= 60) grade = 'C (初級)';
+  else grade = 'D (要練習)';
+
+  $('resultCard').innerHTML = `
+    <div class="result-row"><span class="label">正解数</span><span class="value">${correctCount} / ${results.length}</span></div>
+    <div class="result-row"><span class="label">正答率</span><span class="value" style="color:${accuracy >= 80 ? '#66bb6a' : '#ef5350'}">${accuracy}%</span></div>
+    <div class="result-row"><span class="label">平均タイム</span><span class="value">${avgTime.toFixed(2)}秒</span></div>
+    ${bestTime !== null ? `<div class="result-row"><span class="label">最速タイム</span><span class="value" style="color:#4fc3f7">${bestTime.toFixed(2)}秒</span></div>` : ''}
+    <div class="result-row"><span class="label">最高連続正解</span><span class="value">${bestStreak}</span></div>
+    <div class="result-row"><span class="label">評価</span><span class="value" style="color:#ffd54f; font-size:1.1rem;">${grade}</span></div>
+  `;
+
+  // 履歴
+  const $historyList = $('historyList');
+  $historyList.innerHTML = '';
+  results.forEach((r, i) => {
+    const div = document.createElement('div');
+    div.className = 'history-item';
+    let qText;
+    if (r.direction) {
+      const dirStr = r.direction === 'buy' ? '買' : '売';
+      qText = `${i+1}. ${dirStr} ${fmt(r.price)}円 → ${r.correctAnswer}`;
+    } else {
+      qText = `${i+1}. ${fmt(r.price)}円 → ${fmt(r.width)}`;
+    }
+    div.innerHTML = `
+      <span class="q">${qText}</span>
+      <span class="a ${r.correct ? 'ok' : 'ng'}">${r.correct ? '○' : '×'} ${r.time.toFixed(1)}秒${!r.correct ? ' (' + r.userAnswer + ')' : ''}</span>
+    `;
+    $historyList.appendChild(div);
+  });
+
+  setTimeout(() => $btnRestart.focus(), 100);
+}
+
+// ========== イベント ==========
+$btnStart.addEventListener('click', startDrill);
+$btnRestart.addEventListener('click', () => {
+  showScreen('start');
+  setTimeout(() => $btnStart.focus(), 100);
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    if ($startScreen.style.display !== 'none' && $startScreen.style.display !== '') {
+      if (!$drillScreen.style.display || $drillScreen.style.display === 'none') {
+        e.preventDefault();
+        startDrill();
+        return;
+      }
+    }
+    if ($resultScreen.style.display === 'block') {
+      e.preventDefault();
+      showScreen('start');
+      setTimeout(() => $btnStart.focus(), 100);
+      return;
+    }
+    if ($drillScreen.style.display === 'block') {
+      e.preventDefault();
+      if (isWaiting) return;
+
+      // 入力チェック
+      if (drillType === 'kehai-update') {
+        if (mode === 'kehai-width' && !$inputNehaba.value) return;
+        if (mode === 'next-kehai' && !$inputHigh.value) return;
+      } else {
+        if (mode === 'nehaba' && !$inputNehaba.value) return;
+        if (mode === 'stop-high' && !$inputHigh.value) return;
+        if (mode === 'both' && (!$inputHigh.value || !$inputLow.value)) return;
+      }
+      checkAnswer();
+    }
+  }
+  if (e.key === 'Escape' && $drillScreen.style.display === 'block') {
+    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+    isWaiting = false;
+    if (results.length > 0) {
+      showResult();
+    } else {
+      showScreen('start');
+    }
+  }
+});
+
+$inputHigh.addEventListener('keydown', (e) => {
+  if (e.key === 'Tab' && mode === 'both') {
+    e.preventDefault();
+    $inputLow.focus();
+  }
+});
+
+showScreen('start');
+$btnStart.focus();
+</script>
+</body>
+</html>
